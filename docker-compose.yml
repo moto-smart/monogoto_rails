@@ -1,0 +1,42 @@
+name: monogoto_dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-monogoto}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-monogoto_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-monogoto_rails_development}
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-monogoto}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/rails
+      - bundle_dev_cache:/usr/local/bundle
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-monogoto}:${POSTGRES_PASSWORD:-monogoto_dev}@db:5432/${POSTGRES_DB:-monogoto_rails_development}
+      RAILS_ENV: development
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      WEB_CONCURRENCY: 0
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_dev_data:
+  bundle_dev_cache:

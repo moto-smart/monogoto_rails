@@ -1,0 +1,40 @@
+.git
+.gitignore
+.env*
+
+# Rails sensitive files — pass via RAILS_MASTER_KEY env var in production
+config/master.key
+config/credentials/
+
+# Logs and temp files
+log/*
+!log/.keep
+tmp/*
+!tmp/.keep
+!tmp/pids/.keep
+
+# Test artifacts
+coverage/
+test/
+spec/
+
+# Storage (use external storage like S3 in production)
+storage/*
+!storage/.keep
+
+# Bundler cache (installed at build time)
+.bundle/
+vendor/bundle/
+
+# Node artifacts (if any)
+node_modules/
+
+# Docker files (not needed inside the image)
+Dockerfile*
+docker-compose*
+nginx/
+
+# Editor and OS
+.DS_Store
+*.swp
+*.swo

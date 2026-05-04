@@ -1,0 +1,30 @@
+FROM ruby:3.3
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    postgresql-client \
+    libvips-tools \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install foreman for Procfile support (bin/dev)
+RUN gem install foreman --no-document
+
+WORKDIR /rails
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+COPY entrypoints/docker-entrypoint.dev.sh /usr/local/bin/docker-entrypoint
+RUN chmod +x /usr/local/bin/docker-entrypoint
+
+ENTRYPOINT ["docker-entrypoint"]
+EXPOSE 3000
+
+# bin/dev runs foreman: rails server + tailwind watcher
+CMD ["bin/dev"]
